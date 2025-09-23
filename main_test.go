@@ -71,11 +71,11 @@ func TestCafeCount(t *testing.T) {
 		{"moscow", 0, 0},
 		{"moscow", 1, 1},
 		{"moscow", 2, 2},
-		{"moscow", 100, len(cafeList["moscow"])},
+		{"moscow", 100, min(len(cafeList["moscow"]), 100)},
 		{"tula", 0, 0},
 		{"tula", 1, 1},
 		{"tula", 2, 2},
-		{"tula", 100, len(cafeList["tula"])},
+		{"tula", 100, min(len(cafeList["tula"]), 100)},
 	}
 
 	for _, v := range requests {
@@ -84,10 +84,11 @@ func TestCafeCount(t *testing.T) {
 
 		handler.ServeHTTP(response, req)
 
+		require.Equal(t, http.StatusOK, response.Code)
+
 		responseCafesString := strings.TrimSpace(response.Body.String())
 		responseCafesList := parseCafes(responseCafesString)
 
-		require.Equal(t, http.StatusOK, response.Code)
 		assert.Equal(t, v.want, len(responseCafesList))
 	}
 }
@@ -110,6 +111,8 @@ func TestCafeSearch(t *testing.T) {
 
 		handler.ServeHTTP(response, req)
 
+		require.Equal(t, http.StatusOK, response.Code)
+
 		responseCafesString := strings.TrimSpace(response.Body.String())
 		responseCafesList := parseCafes(responseCafesString)
 		var cafesCount int
@@ -120,7 +123,6 @@ func TestCafeSearch(t *testing.T) {
 			}
 		}
 
-		require.Equal(t, http.StatusOK, response.Code)
 		assert.Equal(t, v.wantCount, cafesCount)
 	}
 }
